@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SystemLens MaxSpecs — No Fake Hardware Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#07101d;--panel:#0b1424;--panel2:#101b2d;--panel3:#13213a;--border:#20334f;--border2:#2b4f78;
+      --text:#ecf5ff;--muted:#8da1bf;--dim:#536982;--cyan:#00d4ff;--green:#00e5a0;--amber:#ffb800;--red:#ff4567;--purple:#a855f7;
+      --shadow:0 18px 70px rgba(0,0,0,.34);--mono:'JetBrains Mono',ui-monospace,monospace;--ui:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+    }
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top right,#123057 0,#07101d 36%,#050915 100%);color:var(--text);font-family:var(--ui);min-height:100vh}
+    button,input,select{font-family:inherit} button{cursor:pointer} ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#20334f;border-radius:99px}
+    .app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;padding:18px;background:rgba(7,16,29,.86);backdrop-filter:blur(18px);border-right:1px solid var(--border);overflow:auto}
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:20px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--green));box-shadow:0 0 28px rgba(0,212,255,.25)}
+    .brand h1{font-size:21px;letter-spacing:-.04em;margin:0;font-weight:900}.brand p{font-size:11px;color:var(--muted);margin:2px 0 0}.nav{display:flex;flex-direction:column;gap:6px}.nav button{border:1px solid transparent;background:transparent;color:var(--muted);text-align:left;padding:11px 12px;border-radius:12px;font-size:13px;font-weight:650;display:flex;gap:9px;align-items:center}
+    .nav button.active{background:rgba(0,212,255,.12);border-color:rgba(0,212,255,.35);color:var(--cyan)}.nav button:hover{background:rgba(255,255,255,.035);color:var(--text)}
+    .main{padding:22px;min-width:0}.topbar{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:18px}.title h2{margin:0;font-size:24px;letter-spacing:-.035em}.title p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.5}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btn{border:1px solid var(--border2);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 13px;font-weight:800;font-size:12px}.btn.primary{background:linear-gradient(135deg,var(--cyan),#1bd3b2);color:#05111b;border:none}.btn.warn{border-color:rgba(255,184,0,.45);color:var(--amber)}.btn.red{border-color:rgba(255,69,103,.45);color:var(--red)}
+    .grid{display:grid;gap:14px}.grid.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:linear-gradient(180deg,rgba(16,27,45,.96),rgba(11,20,36,.98));border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow)}.card.glow{border-color:rgba(0,212,255,.35);box-shadow:0 0 0 1px rgba(0,212,255,.06),0 24px 80px rgba(0,0,0,.35),0 0 42px rgba(0,212,255,.05)}
+    .card h3{font-size:13px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:900}.metric{font-family:var(--mono);font-weight:800;font-size:28px;color:var(--cyan);letter-spacing:-.04em}.sub{font-size:12px;color:var(--muted);line-height:1.55}.policy{border:1px solid rgba(0,229,160,.35);background:rgba(0,229,160,.07);color:#b8ffe9;padding:12px 14px;border-radius:14px;font-size:12px;line-height:1.55}.warning{border:1px solid rgba(255,184,0,.35);background:rgba(255,184,0,.075);color:#ffe5a0;padding:12px 14px;border-radius:14px;font-size:12px;line-height:1.55}.error{border:1px solid rgba(255,69,103,.35);background:rgba(255,69,103,.075);color:#ffd0d8;padding:12px 14px;border-radius:14px;font-size:12px;line-height:1.55}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button{border:1px solid var(--border);background:var(--panel2);color:var(--muted);padding:8px 11px;border-radius:99px;font-size:12px;font-weight:800}.tabs button.active{color:#06111c;background:var(--cyan);border-color:var(--cyan)}
+    .row{display:grid;grid-template-columns:minmax(140px,.9fr) minmax(0,1.5fr) 130px;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid rgba(32,51,79,.65)}.row:last-child{border-bottom:none}.label{color:var(--muted);font-size:12px;font-weight:700}.value{font-family:var(--mono);font-size:12px;color:var(--text);word-break:break-word;white-space:pre-wrap}.reason{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.45}.badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}.source-detected,.source-browser{background:rgba(0,229,160,.1);color:var(--green);border:1px solid rgba(0,229,160,.35)}.source-estimated{background:rgba(255,184,0,.1);color:var(--amber);border:1px solid rgba(255,184,0,.35)}.source-restricted,.source-not_available{background:rgba(168,85,247,.1);color:var(--purple);border:1px solid rgba(168,85,247,.35)}.source-error{background:rgba(255,69,103,.1);color:var(--red);border:1px solid rgba(255,69,103,.35)}
+    .section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.section-title h3{margin:0}.pill{border:1px solid var(--border);background:rgba(255,255,255,.035);padding:6px 9px;border-radius:99px;color:var(--muted);font-size:11px;font-weight:800}.list{display:flex;flex-direction:column;gap:10px}.rec{padding:12px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.025)}.rec-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:13px;font-weight:900}.terminal{font-family:var(--mono);font-size:11px;line-height:1.75;background:#040914;border:1px solid var(--border);border-radius:14px;padding:14px;color:#b9f8df;overflow:auto}.mono{font-family:var(--mono)}
+    .upload{border:1px dashed var(--border2);border-radius:18px;padding:16px;background:rgba(0,212,255,.035)}.upload input{width:100%;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text)}
+    .statusline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}.dot.ok{background:var(--green);box-shadow:0 0 12px var(--green)}
+    @media(max-width:960px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.main{padding:14px}.topbar{flex-direction:column;align-items:stretch}.actions{justify-content:flex-start}.grid.cols2,.grid.cols3,.grid.cols4{grid-template-columns:1fr}.row{grid-template-columns:1fr;gap:4px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media print{body{background:#fff;color:#000}.sidebar,.actions,.tabs,.no-print{display:none!important}.app{display:block}.main{padding:0}.card{box-shadow:none;border:1px solid #ccc;background:#fff;color:#000;break-inside:avoid}.value,.metric{color:#000}.sub,.label{color:#333}.row{grid-template-columns:200px 1fr 140px;border-bottom:1px solid #ddd}.badge{border:1px solid #777;color:#000;background:#fff}.policy,.warning,.error{border:1px solid #999;color:#000;background:#fff}}
+  </style>
+</head>
+<body>
+<div id="app" class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo"></div><div><h1>System<span style="color:var(--cyan)">Lens</span></h1><p>MaxSpecs · No Fake Data</p></div></div>
+    <div class="policy" style="margin-bottom:14px"><b>No-Fake Rule:</b> hosted browser + local scanner. Missing values are clearly marked, never invented.</div>
+    <nav id="nav" class="nav"></nav>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="title"><h2 id="pageTitle">Dashboard</h2><p id="pageSubtitle">Deployable static dashboard with local scanner support.</p></div>
+      <div class="actions no-print">
+        <button class="btn primary" id="connectBtn">Connect Local Agent</button>
+        <button class="btn" id="browserBtn">Browser Scan</button>
+        <button class="btn" id="jsonBtn">Download JSON</button>
+        <button class="btn" id="printBtn">Print / PDF</button>
+      </div>
+    </div>
+    <div id="status" style="margin-bottom:14px"></div>
+    <div id="content"></div>
+  </main>
+</div>
+<script>
+(function(){
+'use strict';
+
+const AGENT_URLS = ['http://127.0.0.1:8787','http://localhost:8787'];
+const AGENT_URL = AGENT_URLS[0];
+const pages = [
+  ['dashboard','▦','Dashboard'],['overview','◈','System Overview'],['cpu','⊡','CPU'],['ram','⊟','RAM'],['storage','◫','Storage'],['gpu','▣','GPU'],['battery','⚡','Battery'],['display','▭','Display'],['motherboard','◇','Motherboard / BIOS'],['network','⊕','Network'],['cooling','♨','Cooling'],['security','◉','Security'],['peripherals','⌘','Peripherals'],['positioning','◆','Hardware Positioning'],['recommendations','↑','Recommendation Center'],['reports','▤','Reports'],['settings','⚙','Settings']
+];
+const titles = {
+  dashboard:['Dashboard','Summary only. Open component pages for deep hardware diagnostics.'],
+  overview:['System Overview','Device identity, OS, manufacturer, model, and scan status.'],
+  cpu:['CPU Intelligence','Basic specs, deep specs, health availability, positioning, and data sources.'],
+  ram:['RAM Intelligence','Installed memory, modules, speed, slots, health, and upgrade limits when detected.'],
+  storage:['Storage Intelligence','Drive models, interface, SMART availability, usage, health, and upgrade clues.'],
+  gpu:['GPU Intelligence','Graphics devices, VRAM, drivers, display acceleration, and data sources.'],
+  battery:['Battery Intelligence','Battery presence, capacity, charge, cycle count where exposed, and replacement risk.'],
+  display:['Display Intelligence','Resolution, refresh rate, display tests, EDID availability, and positioning.'],
+  motherboard:['Motherboard / BIOS + Chipset','BIOS, baseboard, firmware, security, and strict chipset intelligence.'],
+  network:['Network Intelligence','Adapters, speed, Wi‑Fi/Ethernet clues, and connectivity data.'],
+  cooling:['Cooling Intelligence','Thermal sensor availability, temperature risks, and cooling diagnostics.'],
+  security:['Security Intelligence','Secure Boot, TPM, firewall, antivirus, encryption and enterprise readiness.'],
+  peripherals:['Peripherals','Keyboard, mouse, webcam, mic, speakers, USB/Thunderbolt devices where available.'],
+  positioning:['Hardware Positioning','Practical tier assessment from detected/estimated data only.'],
+  recommendations:['Recommendation Center','Centralized recommendations based on detected evidence only.'],
+  reports:['Reports','Professional report view with chipset section and data source status.'],
+  settings:['Settings / Local Agent','How to connect the local scanner with Netlify, Vercel, or Hostinger deployment.']
+};
+let active = 'dashboard';
+let scan = null;
+let agentConnected = false;
+let msg = '';
+
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+function isField(x){ return x && typeof x==='object' && 'label' in x && 'source' in x; }
+function sourceClass(s){ s=String(s||'not_available').toLowerCase(); if(s==='detected'||s==='browser')return 'source-detected'; if(s==='estimated')return 'source-estimated'; if(s==='error')return 'source-error'; return 'source-restricted'; }
+function sourceText(s){ return String(s||'not_available').replace(/_/g,' '); }
+function badge(s){ return `<span class="badge ${sourceClass(s)}">${esc(sourceText(s))}</span>`; }
+function valueToText(v){
+  if(v===null||v===undefined||v==='') return 'Not Available';
+  if(Array.isArray(v) || typeof v==='object') return JSON.stringify(v,null,2);
+  return String(v);
+}
+function f(label,value,source='browser',reason='',method='Browser API',unit=null){
+  if(value===undefined || value===null || value==='') return {label,value:null,source:source==='estimated'?'estimated':'not_available',reason:reason||'Not exposed by browser or permission required.',method,unit};
+  return {label,value,source,reason,method,unit};
+}
+function na(label,reason,method='Browser security model'){return {label,value:null,source:'not_available',reason,method};}
+function restricted(label,reason,method='Local Agent Required'){return {label,value:null,source:'restricted',reason,method};}
+function estimated(label,value,reason,method='Inference from detected evidence'){return {label,value,source:'estimated',reason,method};}
+function fieldRow(x){
+  if(!isField(x)) return '';
+  let val = valueToText(x.value);
+  if(x.unit && x.value!==null && x.value!==undefined) val += ' ' + x.unit;
+  const reason = x.reason ? `<div class="reason">${esc(x.reason)}</div>` : '';
+  const method = x.method ? `<div class="reason mono">Source: ${esc(x.method)}</div>` : '';
+  return `<div class="row"><div class="label">${esc(x.label)}</div><div><div class="value">${esc(val)}</div>${reason}${method}</div><div>${badge(x.source)}</div></div>`;
+}
+function renderValue(label, value){
+  if(isField(value)) return fieldRow(value);
+  if(Array.isArray(value)){
+    if(value.length===0) return fieldRow(na(label,'No data returned.'));
+    return `<div class="card"><h3>${esc(label)}</h3><div class="grid">${value.map((item,i)=> typeof item==='object' ? `<div class="card" style="box-shadow:none"><h3>${esc(label)} ${i+1}</h3>${renderObject(item)}</div>` : fieldRow(f(label+' '+(i+1),item,'detected','','Data array'))).join('')}</div></div>`;
+  }
+  if(value && typeof value==='object') return `<div class="card"><h3>${esc(label)}</h3>${renderObject(value)}</div>`;
+  return fieldRow(f(label,value,'detected','','Raw value'));
+}
+function prettyKey(k){return String(k).replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());}
+function renderObject(obj){
+  if(!obj || typeof obj!=='object') return `<div class="sub">No data.</div>`;
+  let out='';
+  for(const [k,v] of Object.entries(obj)){
+    if(k==='ok' || k==='data_accuracy_policy') continue;
+    if(isField(v)) out += fieldRow(v);
+    else if(Array.isArray(v)){
+      out += `<div style="margin:12px 0">${renderValue(prettyKey(k),v)}</div>`;
+    } else if(v && typeof v==='object'){
+      out += `<details open style="margin:10px 0"><summary class="pill" style="display:inline-block;cursor:pointer">${esc(prettyKey(k))}</summary><div style="margin-top:10px">${renderObject(v)}</div></details>`;
+    } else {
+      out += fieldRow(f(prettyKey(k),v,'detected','','Raw scan metadata'));
+    }
+  }
+  return out || `<div class="sub">No fields returned.</div>`;
+}
+function get(path){
+  let cur=scan; for(const p of path.split('.')){ if(!cur) return undefined; cur=cur[p]; } return cur;
+}
+function firstFieldValue(paths){
+  for(const p of paths){ const v=get(p); if(isField(v) && v.value!==null && v.value!==undefined) return v.value; if(v!==undefined && !isField(v)) return v; } return null;
+}
+function card(title,body,extra=''){return `<div class="card ${extra}"><h3>${esc(title)}</h3>${body}</div>`;}
+function metric(title,value,sub){return card(title,`<div class="metric">${esc(value||'—')}</div><div class="sub">${esc(sub||'')}</div>`,'glow');}
+
+async function browserScan(){
+  msg='Running browser-safe scan. Deep specs need local agent.';
+  render();
+  const ua = navigator.userAgentData ? await navigator.userAgentData.getHighEntropyValues(['architecture','bitness','model','platform','platformVersion','uaFullVersion']).catch(()=>null) : null;
+  let battery=null;
+  if(navigator.getBattery) battery = await navigator.getBattery().catch(()=>null);
+  let glInfo = getWebGLInfo();
+  let storageEstimate=null;
+  if(navigator.storage && navigator.storage.estimate) storageEstimate = await navigator.storage.estimate().catch(()=>null);
+  const mem = navigator.deviceMemory || null;
+  const threads = navigator.hardwareConcurrency || null;
+  const net = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const data = {
+    ok:true,
+    agent:{name:'Browser Scan Fallback',version:'static-web',timestamp:new Date().toISOString(),host:location.hostname,os_family:navigator.platform || 'Browser',duration_seconds:0},
+    system:{
+      device_name:f('Device Name', location.hostname || 'Browser Device','browser','','Browser location'),
+      manufacturer:restricted('Manufacturer','Manufacturer/model are not exposed to normal websites.'),
+      model: ua && ua.model ? f('Browser Device Model',ua.model,'browser','','User-Agent Client Hints') : restricted('Model','Device model is hidden by browser privacy rules.'),
+      platform_type: estimated('Platform Type', /Mobi|Android/i.test(navigator.userAgent)?'Mobile/Tablet Browser':'Desktop/Laptop Browser','Estimated from browser user-agent; not hardware SMBIOS.'),
+      os_name:f('Browser Platform', ua?ua.platform:navigator.platform,'browser','','User-Agent Client Hints / navigator.platform'),
+      os_version:f('Platform Version', ua?ua.platformVersion:null,'browser','','User-Agent Client Hints'),
+      architecture:f('Architecture', ua?(ua.architecture + (ua.bitness?(' '+ua.bitness+'-bit'):'')):null,'browser','','User-Agent Client Hints')
+    },
+    cpu:{
+      name:restricted('CPU Name','Websites cannot read exact CPU model. Connect local agent for CPU-Z style CPU model.'),
+      manufacturer:restricted('CPU Manufacturer','Not exposed by browser.'),
+      generation:restricted('CPU Generation','Requires detected CPU model from local agent.'),
+      physical_cores:restricted('Physical Cores','Browser exposes logical concurrency only, not physical cores.'),
+      logical_threads:f('Logical Threads',threads,'browser','Browser may round this for privacy.','navigator.hardwareConcurrency'),
+      max_clock_mhz:restricted('Maximum Clock','CPU clock speed is not exposed to websites.'),
+      current_clock_mhz:restricted('Current Clock','CPU clock speed is not exposed to websites.'),
+      temperature_celsius:restricted('CPU Temperature','Requires local sensor access / privileged agent.')
+    },
+    ram:{
+      total_installed_gb: mem ? estimated('Approx RAM Bucket',mem,'navigator.deviceMemory is rounded/bucketed by browser; exact RAM requires local agent.','navigator.deviceMemory') : restricted('Total Installed RAM','Not exposed by this browser.'),
+      modules:restricted('RAM Modules','Manufacturer, slots, DDR type, serial, part number require SMBIOS/local agent.'),
+      ram_type:restricted('RAM Type','Requires SMBIOS/local agent.'),
+      max_supported_memory_gb:restricted('Maximum RAM Support','Requires motherboard/chipset documentation or SMBIOS data.')
+    },
+    storage:{
+      drives:[{quota_gb: storageEstimate?f('Browser Storage Quota',Math.round(storageEstimate.quota/1024/1024/1024*100)/100,'browser','','navigator.storage.estimate','GB'):restricted('Browser Storage Quota','Not exposed by this browser.'), usage_gb: storageEstimate?f('Browser Storage Used',Math.round(storageEstimate.usage/1024/1024/1024*100)/100,'browser','','navigator.storage.estimate','GB'):restricted('Browser Storage Used','Not exposed by this browser.'), drive_model:restricted('Physical Drive Model','Websites cannot read SSD/HDD/NVMe model or SMART data.')}]
+    },
+    gpu:{devices:[{name:glInfo.renderer?f('GPU Renderer',glInfo.renderer,'browser','May be masked by browser/driver privacy.','WebGL debug renderer'):restricted('GPU Renderer','WebGL renderer unavailable or blocked.'), vendor:glInfo.vendor?f('GPU Vendor',glInfo.vendor,'browser','May be masked by browser/driver privacy.','WebGL debug vendor'):restricted('GPU Vendor','WebGL vendor unavailable.'), vram_gb:restricted('VRAM','VRAM is not exposed by browsers.'), driver_version:restricted('GPU Driver Version','Requires OS local agent.')} ]},
+    battery:{present:f('Battery API Available',!!battery,'browser','','navigator.getBattery'), percentage:battery?f('Battery Percentage',Math.round(battery.level*100),'browser','','Battery Status API','%'):restricted('Battery Percentage','Battery API blocked/unavailable.'), charging:battery?f('Charging',battery.charging,'browser','','Battery Status API'):restricted('Charging Status','Battery API blocked/unavailable.'), cycle_count:restricted('Cycle Count','Requires local OS battery report.')},
+    display:{displays:[{resolution:f('Resolution',screen.width+' x '+screen.height,'browser','','screen.width/height'), pixel_ratio:f('Pixel Ratio',window.devicePixelRatio,'browser','','window.devicePixelRatio'), color_depth:f('Color Depth',screen.colorDepth,'browser','','screen.colorDepth','bit'), refresh_rate:restricted('Refresh Rate','Browser does not reliably expose monitor refresh rate.')} ]},
+    motherboard:{manufacturer:restricted('Motherboard Manufacturer','Requires SMBIOS/WMI/dmidecode local agent.'), model:restricted('Motherboard Model','Requires SMBIOS/WMI/dmidecode local agent.'), bios_vendor:restricted('BIOS Vendor','Requires local agent.'), bios_version:restricted('BIOS Version','Requires local agent.'), bios_release_date:restricted('BIOS Release Date','Requires local agent.')},
+    chipset:{name:restricted('Chipset Name','Exact chipset is not exposed to hosted websites. Local agent will use WMI/PnP/lspci evidence. No fake chipset name is shown.'), manufacturer:restricted('Chipset Manufacturer','Not exposed by browser.'), platform_generation:restricted('Platform Generation','Requires CPU/chipset/motherboard evidence from local agent.'), supported_ram_type:restricted('Supported RAM Type','Requires chipset/motherboard documentation or SMBIOS/local agent.'), max_ram_support:restricted('Maximum RAM Support','Requires vendor data/SMBIOS.'), pcie_generation:restricted('PCIe Generation','Requires PCI capability enumeration/local agent.'), nvme_m2_support:restricted('NVMe / M.2 Support','Requires drive bus/motherboard evidence.'), health:f('Chipset Health','Not directly measurable','detected','Chipsets normally do not expose direct health metrics.','hardware principle')},
+    network:{adapters:[{effective_type:net?f('Effective Type',net.effectiveType,'browser','','Network Information API'):restricted('Effective Type','Network API unavailable.'), downlink:net?f('Downlink',net.downlink,'browser','','Network Information API','Mbps'):restricted('Downlink','Network API unavailable.'), rtt:net?f('RTT',net.rtt,'browser','','Network Information API','ms'):restricted('RTT','Network API unavailable.')} ]},
+    cooling:{temperature:restricted('Temperature Sensors','Requires local sensor API / agent.'), fan_speed:restricted('Fan Speed','Requires local sensor API / vendor driver.')},
+    security:{secure_context:f('HTTPS Secure Context',window.isSecureContext,'browser','','window.isSecureContext'), secure_boot:restricted('Secure Boot','Requires local agent.'), tpm_present:restricted('TPM Present','Requires local agent.'), firewall_profiles:restricted('Firewall Status','Requires local agent.'), antivirus_products:restricted('Antivirus Products','Requires local agent.')},
+    peripherals:{webcam:restricted('Webcam Details','Browser can request media permission but exact hardware details are privacy protected.'), microphone:restricted('Microphone Details','Browser can request media permission but exact hardware details are privacy protected.'), usb_devices:restricted('USB Devices','WebUSB requires user permission and exposes only allowed devices.')},
+    recommendations:[{component:'SystemLens',priority:'High',title:'Run Local Agent for CPU-Z style specs',reason:'Browser scan cannot access BIOS, motherboard, chipset, RAM slots, SSD SMART, CPU temperature, TPM, Secure Boot, or exact CPU model.',evidence:'browser-limit'}],
+    hardware_positioning:{cpu:{tier:'Unknown until local agent',basis:'Browser cannot read exact CPU model.'},ram:{tier:mem?('Approx '+mem+' GB bucket'):'Unknown',basis:'Browser RAM is rounded/bucketed.'},storage:{tier:'Unknown until local agent',basis:'Browser only reports website storage quota, not physical drives.'},chipset:{tier:'Unknown until local agent',basis:'Chipset is not exposed to browser.'}},
+    data_accuracy_policy:{no_fake_specs:true,statement:'Browser mode never fabricates deep specs. Connect/import local agent data for maximum genuine specifications.'}
+  };
+  addCounts(data);
+  scan=data; agentConnected=false; msg='Browser scan completed. For maximum specs, start local agent and click Connect Local Agent.'; render();
+}
+function getWebGLInfo(){
+  try{ const c=document.createElement('canvas'); const gl=c.getContext('webgl')||c.getContext('experimental-webgl'); if(!gl)return{}; const ext=gl.getExtension('WEBGL_debug_renderer_info'); return {vendor: ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR), renderer: ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}; }catch(e){return{};}
+}
+function addCounts(data){
+  const counts={};
+  function walk(x){ if(!x)return; if(isField(x)){counts[x.source]=(counts[x.source]||0)+1;return;} if(Array.isArray(x))x.forEach(walk); else if(typeof x==='object')Object.values(x).forEach(walk); }
+  walk(data); data.confidence_summary={...counts,total_fields:Object.values(counts).reduce((a,b)=>a+b,0)};
+}
+async function connectAgent(){
+  msg='Connecting to local agent at '+AGENT_URLS.join(' or ')+' ...'; render();
+  let lastError = null;
+  for(const base of AGENT_URLS){
+    try{
+      const r = await fetch(base+'/api/scan',{cache:'no-store', mode:'cors'});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const data = await r.json();
+      scan=data; agentConnected=true; msg='Local agent connected via '+base+'. Maximum genuine specs loaded from this computer.'; render();
+      return;
+    }catch(e){
+      lastError = e;
+    }
+  }
+  agentConnected=false;
+  msg='Could not connect to local agent. Keep agent/systemlens_agent.py running, open dashboard from http://127.0.0.1:5500 or deployed site, then try again. If browser blocks localhost, use Settings → Import Local Agent JSON. Error: '+(lastError?lastError.message:'Failed to fetch');
+  render();
+}
+function navHtml(){ return pages.map(p=>`<button class="${active===p[0]?'active':''}" data-page="${p[0]}"><span>${p[1]}</span>${p[2]}</button>`).join(''); }
+function statusHtml(){
+  const ok=agentConnected; const scanName=scan?.agent?.name || 'No scan yet';
+  const policy=scan?.data_accuracy_policy?.statement || 'No fake specs: unavailable fields must be marked clearly.';
+  return `<div class="card"><div class="statusline"><span class="dot ${ok?'ok':''}"></span><b>${ok?'Local Agent Connected':'Local Agent Not Connected'}</b><span class="pill">${esc(scanName)}</span><span class="pill">${esc(scan?.agent?.timestamp || 'Not scanned')}</span></div><div class="sub" style="margin-top:8px">${esc(msg||policy)}</div></div>`;
+}
+function dashboard(){
+  if(!scan) return `<div class="grid cols2"><div class="card glow"><h3>Start Scan</h3><div class="metric">MaxSpecs</div><p class="sub">For CPU-Z style specs, run the local scanner agent on the user computer and click <b>Connect Local Agent</b>. Browser Scan is only a safe fallback.</p><div style="margin-top:12px" class="terminal">Windows: py agent\\systemlens_agent.py<br>macOS/Linux: python3 agent/systemlens_agent.py<br>Dashboard can be hosted on Netlify, Vercel, or Hostinger VPS.</div></div>${card('Why Local Agent?', '<div class="warning">Hosted websites cannot directly read BIOS, chipset, RAM slots, SSD SMART, TPM, Secure Boot, temperatures, fan speed, or exact CPU model. The local scanner bridges this gap while the dashboard remains deployable.</div>')}</div>`;
+  const dev = firstFieldValue(['system.device_name']);
+  const model = firstFieldValue(['system.model']);
+  const os = firstFieldValue(['system.os_name']);
+  const cpu = firstFieldValue(['cpu.name']);
+  const ram = firstFieldValue(['ram.total_installed_gb']);
+  const chip = firstFieldValue(['chipset.name']) || 'Not directly exposed';
+  const total = scan.confidence_summary?.total_fields || 0;
+  const det = (scan.confidence_summary?.detected||0)+(scan.confidence_summary?.browser||0);
+  const recCount = (scan.recommendations||[]).length;
+  return `<div class="grid cols4">${metric('Device',dev||model||'Detected Device',os||'OS pending')}${metric('CPU',cpu||'Needs Local Agent', 'Exact model from local agent')}${metric('RAM',ram?ram+' GB':'Not Available','Installed memory')}${metric('Chipset',chip,'Strict no fake chipset')}</div><div style="height:14px"></div><div class="grid cols3">${card('Data Confidence',`<div class="metric">${det}/${total}</div><div class="sub">Detected/browser fields out of all reported fields.</div>`)}${card('Recommendation Items',`<div class="metric">${recCount}</div><div class="sub">Centralized evidence-based recommendations.</div>`)}${card('Accuracy Policy',`<div class="policy">${esc(scan.data_accuracy_policy?.statement||'No fake specs.')}</div>`)}</div><div style="height:14px"></div>${card('Quick Actions',`<div class="actions" style="justify-content:flex-start"><button class="btn" onclick="window.SystemLens.go('cpu')">View CPU Details</button><button class="btn" onclick="window.SystemLens.go('ram')">View RAM Details</button><button class="btn" onclick="window.SystemLens.go('storage')">View Storage Details</button><button class="btn" onclick="window.SystemLens.go('motherboard')">Motherboard / Chipset</button><button class="btn primary" onclick="window.SystemLens.go('recommendations')">Open Recommendation Center</button><button class="btn" onclick="window.SystemLens.go('reports')">Generate Report</button></div>`)} `;
+}
+function componentPage(key, title, intro){
+  if(!scan) return dashboard();
+  const obj=get(key);
+  return `<div class="grid"><div class="card glow"><div class="section-title"><h3>${esc(title)}</h3><span class="pill">No fake values</span></div><div class="sub">${esc(intro)}</div></div>${obj?renderObject(obj):card(title,'<div class="sub">No section data returned by current scan.</div>')}${card('Data Source / Availability',`<div class="sub">Fields marked <b>Detected</b> came from the browser or local OS APIs. <b>Estimated</b> fields show explicit reason. <b>Restricted/Not Available</b> fields require deeper local permissions, vendor APIs, or are not exposed by the system.</div><div style="margin-top:10px"><button class="btn primary" onclick="window.SystemLens.go('recommendations')">View Related Recommendations</button></div>`)}</div>`;
+}
+function motherboardPage(){
+  if(!scan) return dashboard();
+  return `<div class="grid"><div class="card glow"><h3>Motherboard / BIOS Page — With Chipset Intelligence</h3><div class="sub">Chipset appears here because it determines CPU/RAM/storage/PCIe/USB/security capability. Exact chipset is never guessed.</div></div><div class="grid cols2">${card('Motherboard / BIOS', renderObject(scan.motherboard||{}))}${card('Security Firmware', renderObject(scan.security||{}))}</div>${card('Chipset Information', renderObject(scan.chipset||{}),'glow')}${card('Upgrade Compatibility Notes', upgradeNotes())}</div>`;
+}
+function upgradeNotes(){
+  const chip=scan?.chipset||{}; const ram=scan?.ram||{}; const storage=JSON.stringify(scan?.storage||{}).toLowerCase();
+  const lines=[];
+  lines.push(fieldRow((chip.max_ram_support)||restricted('Maximum RAM Support','Requires motherboard/chipset vendor data or SMBIOS memory array.')));
+  lines.push(fieldRow((chip.nvme_m2_support)||restricted('NVMe / M.2 Support','Requires detected NVMe bus or motherboard specs.')));
+  lines.push(fieldRow((chip.pcie_generation)||restricted('PCIe Generation','Requires PCIe capability enumeration/vendor specs.')));
+  if(storage.includes('nvme')) lines.push(`<div class="policy"><b>Storage upgrade:</b> NVMe evidence detected. This proves an NVMe device/bus exists on this machine, but not the total number of M.2 slots.</div>`);
+  else lines.push(`<div class="warning"><b>Storage upgrade:</b> NVMe support not confirmed by current scan. Local agent/vendor specs required.</div>`);
+  if(ram.total_installed_gb?.value) lines.push(`<div class="policy"><b>RAM:</b> Installed RAM detected as ${esc(ram.total_installed_gb.value)} GB. Slot/maximum support still requires reliable SMBIOS/vendor data.</div>`);
+  return lines.join('');
+}
+function positioning(){
+  if(!scan) return dashboard();
+  const pos=scan.hardware_positioning||{};
+  let html='<div class="grid cols2">';
+  for(const [k,v] of Object.entries(pos)) html += card(prettyKey(k), `<div class="metric">${esc(v.tier||'Unknown')}</div><div class="sub">${esc(v.basis||v.meaning||'Based on detected data only.')}</div>`);
+  html+='</div>';
+  html += card('Chipset Positioning Rule', '<div class="warning">Chipset tier is capability/risk based. Chipset health is not directly measurable, so the app must never show fake chipset health percentages.</div>');
+  return html;
+}
+function recommendations(){
+  if(!scan) return dashboard();
+  const recs=scan.recommendations||[];
+  return `<div class="grid"><div class="card glow"><h3>Central Recommendation Center</h3><div class="sub">Recommendations are not scattered as full explanations inside component pages. They are centralized here and based on detected/estimated evidence only.</div></div><div class="list">${recs.length?recs.map(r=>`<div class="rec"><div class="rec-head"><span>${esc(r.title||'Recommendation')}</span><span class="badge ${r.priority==='High'?'source-error':r.priority==='Medium'?'source-estimated':'source-detected'}">${esc(r.priority||'Info')}</span></div><div class="sub"><b>${esc(r.component||'System')}:</b> ${esc(r.reason||'')}</div><div class="reason mono">Evidence: ${esc(r.evidence||'detected')}</div></div>`).join(''):'<div class="card"><div class="sub">No recommendations from current scan.</div></div>'}</div>${card('Enterprise Readiness', enterpriseReadiness())}</div>`;
+}
+function enterpriseReadiness(){
+  const sec=scan?.security||{}; const tpm=sec.tpm_present?.value; const sb=sec.secure_boot?.value;
+  let status='Needs Review'; let reason='TPM/Secure Boot or full security state not fully detected.';
+  if(tpm===true && sb===true){status='Good';reason='TPM and Secure Boot are detected as available/enabled.'}
+  if(tpm===false || sb===false){status='Needs Attention';reason='TPM or Secure Boot is detected as missing/disabled.'}
+  return `<div class="metric">${esc(status)}</div><div class="sub">${esc(reason)}</div>`;
+}
+function reports(){
+  if(!scan) return dashboard();
+  return `<div class="grid"><div class="card glow"><h3>Professional Diagnostic Report</h3><div class="sub">Use Print / PDF for a browser-generated PDF. JSON export preserves all raw detected fields and reasons.</div></div><div class="grid cols2">${card('Device Summary', renderObject(scan.system||{}))}${card('CPU Summary', renderObject(scan.cpu||{}))}${card('RAM Summary', renderObject(scan.ram||{}))}${card('Storage Summary', renderObject(scan.storage||{}))}${card('Motherboard / BIOS', renderObject(scan.motherboard||{}))}${card('Chipset Report Section', renderObject(scan.chipset||{}),'glow')}${card('Security', renderObject(scan.security||{}))}${card('Recommendations', (scan.recommendations||[]).map(r=>`<div class="rec"><b>${esc(r.title)}</b><div class="sub">${esc(r.reason)}</div></div>`).join('')||'<div class="sub">No recommendations.</div>')}</div></div>`;
+}
+function settings(){
+  return `<div class="grid"><div class="card glow"><h3>Deployment Model</h3><div class="policy"><b>Frontend:</b> Deploy <span class="mono">web/index.html</span> on Netlify, Vercel, Hostinger static hosting, or Hostinger VPS. <br><b>Deep Scanner:</b> User runs <span class="mono">agent/systemlens_agent.py</span> on the same computer being inspected. Dashboard connects to <span class="mono">http://127.0.0.1:8787/api/scan</span>.</div></div><div class="grid cols2">${card('Windows Run',`<div class="terminal">cd agent<br>py systemlens_agent.py<br><br># or one-time JSON<br>py systemlens_agent.py --out scan.json</div>`)}${card('macOS / Linux Run',`<div class="terminal">cd agent<br>python3 systemlens_agent.py<br><br># one-time JSON<br>python3 systemlens_agent.py --out scan.json</div>`)}${card('Netlify / Vercel',`<div class="terminal">Upload / deploy the web folder.<br>No Node build required.<br>No backend required for dashboard itself.</div>`)}${card('Hostinger VPS',`<div class="terminal">Serve web/index.html using Nginx/Apache.<br>The VPS cannot scan visitor hardware by itself.<br>The local agent still runs on the inspected computer.</div>`)}</div><div class="upload"><h3>Import Local Agent JSON</h3><p class="sub">If browser blocks localhost or user wants offline mode, run agent with <span class="mono">--out scan.json</span> and import it here.</p><input id="importFile" type="file" accept="application/json,.json"></div></div>`;
+}
+function cooling(){
+  if(!scan) return dashboard();
+  const obj=scan.cooling || {temperature:restricted('Temperature Sensors','Requires local sensor API such as LibreHardwareMonitor, lm-sensors, SMC, or vendor drivers.'), fan_speed:restricted('Fan Speed','Requires local sensor API/vendor driver.'), throttling:restricted('Thermal Throttling','Requires performance counter/sensor monitoring over time.')};
+  return componentPage('cooling','Cooling Intelligence','Cooling data is only shown when sensor APIs expose it. No fake temperatures or fan RPM are generated.').replace(renderObject(scan.cooling||{}), renderObject(obj));
+}
+function peripherals(){
+  if(!scan) return dashboard();
+  const obj=scan.peripherals || {keyboard:restricted('Keyboard','Basic keyboard presence is assumed by browser input but exact hardware requires local OS device enumeration.'), mouse:restricted('Mouse / Touchpad','Requires local OS HID/device enumeration.'), webcam:restricted('Webcam','Browser permission or local OS device enumeration required.'), microphone:restricted('Microphone','Browser permission or local OS device enumeration required.'), usb_devices:restricted('USB Devices','Requires local OS PnP/USB enumeration or WebUSB permission.')};
+  return `<div class="grid"><div class="card glow"><h3>Peripherals</h3><div class="sub">Peripheral details require local OS device enumeration. Browser-only mode is privacy-limited.</div></div>${renderObject(obj)}${card('Recommendation Link','<button class="btn primary" onclick="window.SystemLens.go(\'recommendations\')">View Peripheral Recommendations</button>')}</div>`;
+}
+function renderContent(){
+  if(active==='dashboard') return dashboard();
+  if(active==='overview') return componentPage('system','System Overview','High-level OS and device identity.');
+  if(active==='cpu') return componentPage('cpu','CPU Page','CPU model, cores, clocks, cache, virtualization, temperature availability, and health notes.');
+  if(active==='ram') return componentPage('ram','RAM Page','RAM size, modules, speed, serials, slots, type, and upgrade limit where genuinely available.');
+  if(active==='storage') return componentPage('storage','Storage Page','Physical/logical disks, interface, SMART availability, health and NVMe/SSD clues.');
+  if(active==='gpu') return componentPage('gpu','GPU Page','Graphics devices, VRAM, driver info and health data where exposed.');
+  if(active==='battery') return componentPage('battery','Battery Page','Battery charge, design/full capacity, cycle count and health where exposed.');
+  if(active==='display') return componentPage('display','Display Page','Resolution, refresh rate, EDID availability and guided tests.');
+  if(active==='motherboard') return motherboardPage();
+  if(active==='network') return componentPage('network','Network Page','Network adapters, speed, Wi‑Fi/Ethernet clues and stability fields.');
+  if(active==='cooling') return cooling();
+  if(active==='security') return componentPage('security','Security Page','TPM, Secure Boot, firewall, antivirus, encryption and enterprise readiness.');
+  if(active==='peripherals') return peripherals();
+  if(active==='positioning') return positioning();
+  if(active==='recommendations') return recommendations();
+  if(active==='reports') return reports();
+  if(active==='settings') return settings();
+  return dashboard();
+}
+function render(){
+  document.getElementById('nav').innerHTML=navHtml();
+  const t=titles[active]||titles.dashboard; document.getElementById('pageTitle').textContent=t[0]; document.getElementById('pageSubtitle').textContent=t[1];
+  document.getElementById('status').innerHTML=statusHtml(); document.getElementById('content').innerHTML=renderContent();
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{active=b.dataset.page; render();});
+  const importFile=document.getElementById('importFile'); if(importFile){importFile.onchange=async(e)=>{const file=e.target.files[0]; if(!file)return; try{scan=JSON.parse(await file.text()); agentConnected=false; msg='Imported local agent JSON report.'; active='dashboard'; render();}catch(err){msg='Invalid JSON import: '+err.message; render();}};}
+}
+function downloadJson(){ if(!scan){msg='Run a scan first.'; render(); return;} const blob=new Blob([JSON.stringify(scan,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='systemlens-scan-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json'; a.click(); URL.revokeObjectURL(a.href); }
+window.SystemLens={go:(p)=>{active=p;render();},connectAgent,browserScan};
+document.getElementById('connectBtn').onclick=connectAgent;
+document.getElementById('browserBtn').onclick=browserScan;
+document.getElementById('jsonBtn').onclick=downloadJson;
+document.getElementById('printBtn').onclick=()=>window.print();
+render();
+})();
+</script>
+</body>
+</html>

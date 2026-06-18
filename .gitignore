@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+*.log
+systemlens-scan.json
+agent/systemlens-scan.json
+node_modules/
+dist/
+.vercel/
+.netlify/
